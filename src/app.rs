@@ -95,7 +95,14 @@ impl Default for Settings {
 
 impl Settings {
     pub fn load() -> Self {
-        socle::settings::load(dossier())
+        let mut s: Self = socle::settings::load(dossier());
+        // le dossier des applis, même déplacé
+        if let Some(r) = crate::sources::racine().map(|r| r.to_string_lossy().into_owned())
+            && !s.racines.iter().any(|x| x.eq_ignore_ascii_case(&r))
+        {
+            s.racines.push(r);
+        }
+        s
     }
 
     /// Ancien thème converti une fois ; vrai s'il faut enregistrer.

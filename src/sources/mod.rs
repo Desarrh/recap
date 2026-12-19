@@ -9,6 +9,13 @@ pub mod sport;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+/// Dossier qui contient ceux des applis (`<racine>\bilan\dist\Recap.exe`), où qu'il soit.
+pub fn racine() -> Option<std::path::PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let d = exe.ancestors().skip(1).find(|d| d.file_name().is_some_and(|n| n == "dist" || n == "target"))?;
+    Some(d.parent()?.parent()?.to_path_buf())
+}
+
 /// Commande sans console visible (règle §0 : rien ne doit apparaître à l'écran).
 pub fn commande(exe: &str) -> Command {
     let mut c = Command::new(exe);
